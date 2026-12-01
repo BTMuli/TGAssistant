@@ -6,7 +6,7 @@
 declare namespace TGACore.Components.Material {
   /**
    * @description 转换后的材料数据
-   * @since 2.4.0
+   * @since 2.7.0
    * @interface WikiItem
    * @property {number} id 材料ID
    * @property {string} name 材料名称
@@ -16,6 +16,7 @@ declare namespace TGACore.Components.Material {
    * @property {string} star 材料星级
    * @property {Array<Source>} source 材料来源
    * @property {Array<Convert>} change 材料转换
+   * @property {WikiBookMeta} [book] 书籍卷排序信息
    */
   type WikiItem = {
     id: number;
@@ -26,6 +27,19 @@ declare namespace TGACore.Components.Material {
     star: number;
     source: Array<Source>;
     convert: Array<Convert>;
+    /** 书籍卷排序信息，仅书籍材料存在。 */
+    book?: WikiBookMeta;
+  };
+
+  /**
+   * 书籍卷排序信息。
+   * @since 2.7.0
+   */
+  type WikiBookMeta = {
+    /** 所属书籍名称。 */
+    vol?: string;
+    /** 书籍卷全局排序值。 */
+    order: number;
   };
 
   /** 独立输出的食物数据。 */

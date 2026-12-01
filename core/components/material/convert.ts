@@ -13,6 +13,7 @@ import { fileCheck, fileCheckObj } from "@utils/fileCheck.ts";
 import fs from "fs-extra";
 import sharp from "sharp";
 
+import { buildBookOrder } from "./bookOrder.ts";
 import { imgDir, jsonDir, wikiDir } from "./constant.ts";
 import {
   IGNORE_TYPE_DESCRIPTIONS,
@@ -97,9 +98,10 @@ if (rawBooks.length === 0) {
   logger.default.warn("[components][material][convert] Yatta 书籍数据不存在，继续使用其他数据转换");
 }
 const bookMap = new Map<number, TGACore.Plugins.Yatta.Book.LocalVolume>();
+const bookSourceIndex = new Map<number, number>();
 const bookIdsByIcon = new Map<string, Set<number>>();
 for (const book of rawBooks) {
-  for (const rawVolume of book.volume) {
+  for (const [volumeIndex, rawVolume] of book.volume.entries()) {
     const volumeName = rawVolume.vol?.trim() || book.name.trim();
     const volume =
       volumeName.length > 0
@@ -107,6 +109,7 @@ for (const book of rawBooks) {
         : rawVolume;
     if (!shouldKeepBookVolume(volume)) continue;
     bookMap.set(volume.id, volume);
+    if (!bookSourceIndex.has(volume.id)) bookSourceIndex.set(volume.id, volumeIndex);
     const ids = bookIdsByIcon.get(volume.icon) ?? new Set<number>();
     ids.add(volume.id);
     bookIdsByIcon.set(volume.icon, ids);
@@ -216,6 +219,17 @@ for (const item of rawList) {
     `[components][material][convert][${id}] ${name} 本地图标不存在，跳过 JSON 转换，请先运行 download.ts`,
   );
 }
+const bookCandidates = materialList.flatMap(({ book }) => {
+  if (book === undefined || book.vol === undefined || book.vol.length === 0) return [];
+  return [
+    {
+      id: book.id,
+      vol: book.vol,
+      volumeIndex: bookSourceIndex.get(book.id) ?? Number.MAX_SAFE_INTEGER,
+    },
+  ];
+});
+const bookOrder = buildBookOrder(bookCandidates);
 const transJson: Array<TGACore.Components.Material.WikiItem> = [];
 const foodJson: Array<TGACore.Components.Material.WikiFood> = [];
 const foodInputMap = new Map<number, Array<TGACore.Components.Material.WikiFoodInput>>();
@@ -441,6 +455,7 @@ async function transMaterial(
     yatta?.type ??
     food?.type ??
     (book === undefined ? "未知类型" : "任务道具");
+  const bookOrderValue = book === undefined ? undefined : bookOrder.get(book.id);
   return {
     material: {
       id: materialId,
@@ -451,6 +466,7 @@ async function transMaterial(
       star: metadata?.RankLevel ?? data?.rank ?? yatta?.rank ?? food?.rank ?? book?.rank ?? 0,
       source,
       convert: converts,
+      ...(bookOrderValue === undefined ? {} : { book: { vol: book?.vol, order: bookOrderValue } }),
     },
     food: foodInfo,
     foodInput,
