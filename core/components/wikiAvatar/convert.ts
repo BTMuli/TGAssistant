@@ -269,7 +269,7 @@ function transTalks(
 /**
  * 根据标题规则计算合并后的标题。
  *
- * @since 2.6.0
+ * @since 2.7.0
  * @param title - 原始标题
  * @returns 合并后的标题，无需合并时返回 `undefined`
  */
@@ -289,6 +289,7 @@ function getMergeTitle(title: string): string | undefined {
       "冲刺开始",
       "冲刺结束",
       "元素战技",
+      "解封元素战技",
       "元素爆发",
       "打开宝箱",
       "打开风之翼",

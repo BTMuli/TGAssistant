@@ -4,7 +4,11 @@
  */
 import { fetch } from "@utils/request.ts";
 
-export const NANOKA_VER = "7.2";
+/**
+ * Nanoka 原神数据版本。
+ * @since 2.7.0
+ */
+export const NANOKA_VER = "7.3";
 const NANOKA_API_URL = "https://static.nanoka.cc/gi/";
 const NANOKA_ASSETS_URL = "https://static.nanoka.cc/assets/gi/";
 

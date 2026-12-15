@@ -1,5 +1,5 @@
 /**
- * 离线验证材料索引、祈愿匹配、日历归属和业务时区。
+ * 离线验证材料索引、祈愿匹配、千星奇域资源、日历归属和业务时区。
  * @since 2.7.0
  */
 
@@ -20,6 +20,7 @@ vi.mock("@hutao/hutao.ts", () => ({
       file: {
         Material: "Material",
         Gacha: "Gacha",
+        Beyond: "Beyond",
         Avatar: "Avatar/",
         Weapon: "Weapon",
         Meta: "Meta",
@@ -41,6 +42,7 @@ vi.mock("@tools/counter.ts", () => ({
     Reset: vi.fn(),
     addTotal: vi.fn(),
     Success: vi.fn(),
+    Skip: vi.fn(),
     Fail: vi.fn(),
     End: vi.fn(),
     EndAll: vi.fn(),
@@ -91,6 +93,23 @@ describe.each(["UTC", "America/New_York"])("业务时区，主机设置为 %s", 
     vi.stubEnv("TZ", timezone);
     expect(formatUtc8(input)).toBe(expected);
   });
+});
+
+test("颂愿转换保留旧装扮和动作，优先使用上游图标并补充缺失的表情图标", async () => {
+  mocks.read.mockReturnValue([
+    { Id: 262913, Name: "女性眼眶·「晴日暖阳」", Type: 1, Icon: "face", RankLevel: 3 },
+    { Id: 250101, Name: "过来这边", Type: 6, RankLevel: 3 },
+    { Id: 250495, Name: "记录瞬间", Type: 5, RankLevel: 3 },
+    { Id: 250496, Name: "求求你…", Type: 5, Icon: "upstream", RankLevel: 4 },
+    { Id: 999999, Name: "未知表情", Type: 5, RankLevel: 3 },
+  ]);
+  await import("../core/components/gachaB/convert.ts");
+  expect(mocks.writeJson).toHaveBeenCalledWith(expect.any(String), [
+    expect.objectContaining({ id: "250101", icon: "UI_UGC_ActionIcon_UAggression01" }),
+    expect.objectContaining({ id: "250495", icon: "UI_UGC_Emoji_Rare_21" }),
+    expect.objectContaining({ id: "250496", icon: "upstream" }),
+    expect.objectContaining({ id: "262913", name: "女性装扮·「晴日暖阳」", icon: "face" }),
+  ]);
 });
 
 test("祈愿按点分版本排序，最新版本优先匹配帖子", async () => {
